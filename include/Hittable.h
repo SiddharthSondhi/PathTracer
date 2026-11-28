@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Ray.h"
+#include "Interval.h"
 #include <glm/glm.hpp>
 
 struct HitRecord {
@@ -15,6 +16,6 @@ struct HitRecord {
 class Hittable {
 public:
 	virtual ~Hittable() = default;
-	virtual bool hit(const Ray& r, float tMin, float tMax, HitRecord& rec) const = 0;
+	virtual bool hit(const Ray& r, Interval interval, HitRecord& rec) const = 0;
 
 };

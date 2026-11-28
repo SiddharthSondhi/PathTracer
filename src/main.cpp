@@ -83,7 +83,7 @@ int main() {
 glm::vec3 rayColor(const Ray& r, const Hittable& world) {
 	HitRecord rec;
 
-	if (world.hit(r, 0, std::numeric_limits<float>::infinity(), rec)) {
+	if (world.hit(r, Interval{ 0.0f, std::numeric_limits<float>::infinity() }, rec)) {
 		return 0.5f * (rec.normal + glm::vec3{ 1.0f });
 	}
 

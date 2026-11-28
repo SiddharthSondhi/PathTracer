@@ -14,7 +14,7 @@ public:
 	void clear();
 	void add(const std::shared_ptr<Hittable>& object);
 
-	bool hit(const Ray& r, float tMin, float tMax, HitRecord& rec) const override;
+	bool hit(const Ray& r, Interval interval, HitRecord& rec) const override;
 
 private:
 	std::vector<std::shared_ptr<Hittable>> objects;

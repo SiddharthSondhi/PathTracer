@@ -6,8 +6,8 @@ Sphere::Sphere(const glm::vec3 center, float radius) :
 {}
 
 // Finds if there is an intersection between a ray and the sphere. If there is one, finds the closes root (value of t)
-// that is within the given (tMin, tMax) range. If found, calculates normal for sphere at that point.
-bool Sphere::hit(const Ray& r, float tMin, float tMax, HitRecord& rec) const {
+// that is within the given (tMin, tMax) range. If found, calculates normal for sphere at that point and returns true.
+bool Sphere::hit(const Ray& r, Interval interval, HitRecord& rec) const {
 	glm::vec3 d{ r.getDirection() };
 	glm::vec3 Q{ r.getOrigin() };
 	glm::vec3 CminusQ{ center - Q };
@@ -28,16 +28,16 @@ bool Sphere::hit(const Ray& r, float tMin, float tMax, HitRecord& rec) const {
 	float root{ (h - discSqrt) / a };
 
 	// if the first root is greater than the maximum, the second root will always also be greater, so just return
-	if (root >= tMax)
+	if (root >= interval.max)
 		return false;
 
 	// then if the first root is less than tMin (case where it is inside the sphere or close to the surface)
 	// check the second root
-	if (root <= tMin) {
+	if (root <= interval.min) {
 		root = (h + discSqrt) / a;
 
 		// now check if this root is within the range
-		if (root <= tMin || root >= tMax)
+		if (root <= interval.min || root >= interval.max)
 			return false;
 	}
 

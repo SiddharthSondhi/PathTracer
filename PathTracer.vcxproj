@@ -150,6 +150,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\HittableList.cpp" />
+    <ClCompile Include="src\Interval.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Ray.cpp" />
     <ClCompile Include="src\Shpere.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="include\Color.h" />
     <ClInclude Include="include\Hittable.h" />
     <ClInclude Include="include\HittableList.h" />
+    <ClInclude Include="include\Interval.h" />
     <ClInclude Include="include\Ray.h" />
     <ClInclude Include="include\Sphere.h" />
   </ItemGroup>
