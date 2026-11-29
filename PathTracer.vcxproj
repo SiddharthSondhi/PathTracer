@@ -149,6 +149,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\Camera.cpp" />
     <ClCompile Include="src\HittableList.cpp" />
     <ClCompile Include="src\Interval.cpp" />
     <ClCompile Include="src\main.cpp" />
@@ -162,10 +163,12 @@
     <None Include="README.md" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\Camera.h" />
     <ClInclude Include="include\Color.h" />
     <ClInclude Include="include\Hittable.h" />
     <ClInclude Include="include\HittableList.h" />
     <ClInclude Include="include\Interval.h" />
+    <ClInclude Include="include\Random.h" />
     <ClInclude Include="include\Ray.h" />
     <ClInclude Include="include\Sphere.h" />
   </ItemGroup>

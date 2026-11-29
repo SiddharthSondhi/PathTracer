@@ -34,3 +34,9 @@ bool Interval::surrounds(float x) const {
 	return min < x && x < max;
 }
 
+float Interval::clamp(float x) const {
+	if (x < min) return min;
+	if (x > max) return max;
+	return x;
+}
+

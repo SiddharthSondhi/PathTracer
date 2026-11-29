@@ -1,0 +1,84 @@
+#include "Camera.h"
+#include "Color.h"
+#include "Random.h"
+#include <iostream>
+
+Camera::Camera(float aspectRatio, int imageWidth) :
+	aspectRatio { aspectRatio },
+	imageWidth { imageWidth },
+	outputFile { "image.ppm", std::ios::binary }
+{
+	// For now outputting image using PPM Format: https://en.wikipedia.org/wiki/Netpbm
+	
+	// use aspect ratio to calculate imageHeight, since it represent # of pixels, it must be an integer >= 1.
+	imageHeight = static_cast<int>(imageWidth / aspectRatio) ;
+	imageHeight = imageHeight < 1 ? 1 : imageHeight;
+
+	// use the actual image width and height rather than ideal aspect ratio
+	viewportWidth = viewportHeight * static_cast<float>(imageWidth) / imageHeight;
+
+	//vectors across the horizontal and down the vertical viewport edges
+	glm::vec3 viewportU{ viewportWidth, 0.0f, 0.0f };
+	glm::vec3 viewportV{ 0.0f, -viewportHeight, 0.0f };
+
+	//horizontal and vertical distance between pixels
+	pixelDeltaU = viewportU * (1.0f / imageWidth);
+	pixelDeltaV = viewportV * (1.0f / imageHeight);
+
+	glm::vec3 viewportTopLeftCorner{ cameraPosition + glm::vec3{0.0f, 0.0f, -focalLength} - (viewportU * 0.5f) - (viewportV * 0.5f) };
+
+	// pixel on top left
+	topLeftPixelLoc = viewportTopLeftCorner + 0.5f * (pixelDeltaU + pixelDeltaV);
+}
+
+void Camera::render(const Hittable& world) {
+	outputFile << "P6\n" << imageWidth << " " << imageHeight << "\n255\n";
+
+	// traverse through each pixel
+	for (int j{ 0 }; j < imageHeight; j++) {
+		std::cout << "\rScanlines remaining: " << imageHeight - j;
+		for (int i{ 0 }; i < imageWidth; i++) {
+			
+			// add pixel color for each sample
+			glm::vec3 pixelColor{ 0.0f };
+			for (int sample{ 0 }; sample < samplesPerPixel; sample++) {
+				pixelColor +=  rayColor(getRaySample(i, j), world);
+			}
+
+			//average to get final pixel color
+			pixelColor /= samplesPerPixel;
+			writeColor(outputFile, pixelColor);
+		}
+	}
+
+	std::cout << "\rDone.                          \n";
+}
+
+glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world) const {
+	HitRecord rec;
+
+	if (world.hit(ray, Interval{ 0.0f, std::numeric_limits<float>::infinity() }, rec)) {
+		// convert normals from range [-1, 1] to [0, 1] and output as color
+		return 0.5f * (rec.normal + glm::vec3{ 1.0f });
+	}
+
+	// if no hit, then color background by interpolating between 2 colors
+	// range for a is [0.0 , 1.0] since r.direction is normalized
+	float a{ 0.5f * (ray.getDirection().y + 1.0f) };
+
+	// lerp between white and blue using a
+	return (1.0f - a) * glm::vec3{ 1.0f } + a * glm::vec3{ 0.2f, 0.4f, 1.0f };
+}
+
+
+Ray Camera::getRaySample(int i, int j) const {
+	glm::vec3 randomSample{ sampleSquare() };
+	glm::vec3 pixelSample{ topLeftPixelLoc + ((i + randomSample.x) * pixelDeltaU) + ((j + randomSample.y) * pixelDeltaV) };
+
+
+	return Ray{ cameraPosition, pixelSample - cameraPosition };
+}
+
+glm::vec3 Camera::sampleSquare() {
+	return glm::vec3{ Random::getFloat() - 0.5f, Random::getFloat() - 0.5f, 0.0f };
+}
