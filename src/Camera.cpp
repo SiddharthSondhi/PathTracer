@@ -36,13 +36,13 @@ void Camera::render(const Hittable& world) {
 
 	// traverse through each pixel
 	for (int j{ 0 }; j < imageHeight; j++) {
-		std::cout << "\rScanlines remaining: " << imageHeight - j;
+		std::cout << "\rScanlines remaining: " << imageHeight - j << "                 ";
 		for (int i{ 0 }; i < imageWidth; i++) {
 			
 			// add pixel color for each sample
 			glm::vec3 pixelColor{ 0.0f };
 			for (int sample{ 0 }; sample < samplesPerPixel; sample++) {
-				pixelColor +=  rayColor(getRaySample(i, j), world);
+				pixelColor +=  rayColor(getRaySample(i, j), world, maxDepth);
 			}
 
 			//average to get final pixel color
@@ -54,12 +54,17 @@ void Camera::render(const Hittable& world) {
 	std::cout << "\rDone.                          \n";
 }
 
-glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world) const {
+glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) const {
+	// if reached max depth
+	if (depth <= 0)
+		return glm::vec3{ 0.0f };
+
 	HitRecord rec;
 
-	if (world.hit(ray, Interval{ 0.0f, std::numeric_limits<float>::infinity() }, rec)) {
-		// convert normals from range [-1, 1] to [0, 1] and output as color
-		return 0.5f * (rec.normal + glm::vec3{ 1.0f });
+	if (world.hit(ray, Interval{ 0.001f, std::numeric_limits<float>::infinity() }, rec)) {
+		// lambertian distribution for diffuse materials
+		glm::vec3 randomDirection{ Random::getUnitVec3() + (rec.isFrontFacing ? rec.normal : -rec.normal) };
+		return 0.5f * rayColor(Ray{ rec.point, randomDirection }, world, depth - 1);
 	}
 
 	// if no hit, then color background by interpolating between 2 colors
@@ -67,7 +72,7 @@ glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world) const {
 	float a{ 0.5f * (ray.getDirection().y + 1.0f) };
 
 	// lerp between white and blue using a
-	return (1.0f - a) * glm::vec3{ 1.0f } + a * glm::vec3{ 0.2f, 0.4f, 1.0f };
+	return (1.0f - a) * glm::vec3{ 1.0f } + a * glm::vec3{ 0.557f, 0.824f, 0.871f };
 }
 
 

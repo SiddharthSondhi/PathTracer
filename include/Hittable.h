@@ -5,9 +5,10 @@
 #include <glm/glm.hpp>
 
 struct HitRecord {
-	glm::vec3 point;
-	glm::vec3 normal;
-	float t;
+	glm::vec3 point; // point at which the intersection occured
+	glm::vec3 normal; 
+	float t; // distance along ray which the intersection occured
+	bool isFrontFacing; // is the intersection from the incoming ray on the front of the surface (same side as the normal) or the back
 };
 
 

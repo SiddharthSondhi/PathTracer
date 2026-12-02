@@ -47,6 +47,9 @@ bool Sphere::hit(const Ray& r, Interval interval, HitRecord& rec) const {
 
 	// Normal of sphere is vector form center to point on surface. Make unit vector by / by radius
 	rec.normal = (rec.point - center) / radius;
+
+	// update if hit was frontFacing, opposite directions or dot(dir, normal) <= 0 means frontFacing
+	rec.isFrontFacing = (glm::dot(r.getDirection(), rec.normal) <= 0);
 	
 	return true;
 }

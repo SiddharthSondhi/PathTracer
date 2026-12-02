@@ -15,6 +15,9 @@ private:
 	int imageWidth{ 1920 };
 	int imageHeight; 
 
+	// maximum number of recursive ray bounces
+	int maxDepth{ 16 };
+
 	// distance between camera and viewport
 	float focalLength{ 1.0f }; 
 	
@@ -31,9 +34,9 @@ private:
 
 	std::ofstream outputFile;
 
-	int samplesPerPixel{ 128 };
+	int samplesPerPixel{ 64 };
 
-	glm::vec3 rayColor(const Ray& ray, const Hittable& world) const;
+	glm::vec3 rayColor(const Ray& ray, const Hittable& world, int depth) const;
 
 	// returns a ray originating from cameraPosition to a randomly sampled point in unit square around 
 	// pixel location i, j
