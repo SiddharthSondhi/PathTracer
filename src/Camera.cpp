@@ -1,6 +1,7 @@
 #include "Camera.h"
 #include "Color.h"
 #include "Random.h"
+#include "Material.h"
 #include <iostream>
 
 Camera::Camera(float aspectRatio, int imageWidth) :
@@ -61,10 +62,22 @@ glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) con
 
 	HitRecord rec;
 
+	// if the ray intersects with something in the world (hittable list)
 	if (world.hit(ray, Interval{ 0.001f, std::numeric_limits<float>::infinity() }, rec)) {
-		// lambertian distribution for diffuse materials
-		glm::vec3 randomDirection{ Random::getUnitVec3() + (rec.isFrontFacing ? rec.normal : -rec.normal) };
-		return 0.5f * rayColor(Ray{ rec.point, randomDirection }, world, depth - 1);
+		Ray scattered;
+		glm::vec3 attenuation;
+
+		// materials can either scatter (reflect the ray) or not (absorb the ray), so use an if to check.
+		// For now however, both Lambertian and Metal always return true
+		if (rec.mat->scatter(ray, rec, attenuation, scattered))
+
+			// if a new ray is scattered, which is decided by the material of the current hit record
+			// then calculate the color by sending another ray based on how the material scatters (picks direction for new ray)
+			return attenuation * rayColor(scattered, world, depth - 1);
+
+		// if the material doesn't scatter another ray (if it absorbs the ray),then that means that the light ray that
+		// we were tracing, didn't reach any light soruce, so we just return 0
+		return glm::vec3{ 0.0f };
 	}
 
 	// if no hit, then color background by interpolating between 2 colors

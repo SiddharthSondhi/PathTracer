@@ -3,10 +3,14 @@
 #include "Ray.h"
 #include "Interval.h"
 #include <glm/glm.hpp>
+#include <memory>
+
+class Material;
 
 struct HitRecord {
 	glm::vec3 point; // point at which the intersection occured
 	glm::vec3 normal; 
+	std::shared_ptr<Material> mat;
 	float t; // distance along ray which the intersection occured
 	bool isFrontFacing; // is the intersection from the incoming ray on the front of the surface (same side as the normal) or the back
 };

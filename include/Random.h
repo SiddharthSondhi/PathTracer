@@ -34,7 +34,7 @@ namespace Random{
 	inline glm::vec3 getUnitVec3() {
 
 		// to get a uniform distribution, keep generating vectors randomly until one lies inside or on the sphere, then normalize and 
-		// return that, if instead I just return any random vector in unit cube, then there will be a bias near the corners, and the random
+		// return that, if instead I just normalize and return any random vector in unit cube, then there will be a bias near the corners, and the random
 		// vectors will not have a uniform distribution
 		while (true) {
 			// generates a random vector in unit cube [-1, -1, -1] to [1, 1, 1]

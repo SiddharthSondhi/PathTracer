@@ -26,7 +26,7 @@ private:
 	float viewportHeight{ 2.0 };
 	float viewportWidth;
 
-	glm::vec3 cameraPosition{ 0.0f };
+	glm::vec3 cameraPosition{ 0.0f, 0.0f, 0.0f };
 
 	glm::vec3 pixelDeltaU;
 	glm::vec3 pixelDeltaV;
@@ -34,7 +34,7 @@ private:
 
 	std::ofstream outputFile;
 
-	int samplesPerPixel{ 64 };
+	int samplesPerPixel{ 128 };
 
 	glm::vec3 rayColor(const Ray& ray, const Hittable& world, int depth) const;
 

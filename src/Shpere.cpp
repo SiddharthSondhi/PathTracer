@@ -1,8 +1,9 @@
 #include "Sphere.h"
 
-Sphere::Sphere(const glm::vec3 center, float radius) : 
+Sphere::Sphere(const glm::vec3 center, float radius, const std::shared_ptr<Material>& mat) : 
 	center{ center },
-	radius{ radius }
+	radius{ radius },
+	mat{ mat }
 {}
 
 // Finds if there is an intersection between a ray and the sphere. If there is one, finds the closes root (value of t)
@@ -44,6 +45,7 @@ bool Sphere::hit(const Ray& r, Interval interval, HitRecord& rec) const {
 	// update hit record
 	rec.t = root;
 	rec.point = r.at(root);
+	rec.mat = mat;
 
 	// Normal of sphere is vector form center to point on surface. Make unit vector by / by radius
 	rec.normal = (rec.point - center) / radius;

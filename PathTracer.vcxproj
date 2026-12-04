@@ -152,7 +152,10 @@
     <ClCompile Include="src\Camera.cpp" />
     <ClCompile Include="src\HittableList.cpp" />
     <ClCompile Include="src\Interval.cpp" />
+    <ClCompile Include="src\Lambertian.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\Material.cpp" />
+    <ClCompile Include="src\Metal.cpp" />
     <ClCompile Include="src\Ray.cpp" />
     <ClCompile Include="src\Shpere.cpp" />
   </ItemGroup>
@@ -168,6 +171,10 @@
     <ClInclude Include="include\Hittable.h" />
     <ClInclude Include="include\HittableList.h" />
     <ClInclude Include="include\Interval.h" />
+    <ClInclude Include="include\Lambertian.h" />
+    <ClInclude Include="include\Material.h" />
+    <ClInclude Include="include\MathUtils.h" />
+    <ClInclude Include="include\Metal.h" />
     <ClInclude Include="include\Random.h" />
     <ClInclude Include="include\Ray.h" />
     <ClInclude Include="include\Sphere.h" />
