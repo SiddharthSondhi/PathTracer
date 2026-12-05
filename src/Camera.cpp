@@ -73,6 +73,7 @@ glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) con
 
 			// if a new ray is scattered, which is decided by the material of the current hit record
 			// then calculate the color by sending another ray based on how the material scatters (picks direction for new ray)
+			// attenuation scales the light so attenuation of (1, 1, 1) would mean the light passes unchanged and (0, 0, 0) means its fully absorbed, etc.
 			return attenuation * rayColor(scattered, world, depth - 1);
 
 		// if the material doesn't scatter another ray (if it absorbs the ray),then that means that the light ray that
