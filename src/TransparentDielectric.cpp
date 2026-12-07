@@ -23,8 +23,8 @@ bool TransparentDielectric::scatter(const Ray& rayIn, const HitRecord& rec, glm:
 	float sinTheta{ glm::sqrt(1.0f - cosTheta * cosTheta) };
 	
 	glm::vec3 scatteredDir;
-	// first term represents the case of total internal reflection. If this inequality is true, no real angle exists that can satisfy Snell's laq, 
-	// the ray cannot be refracted and must be reflected. The second term gets the reflectance or percentage of rays that should be reflected. 
+	// first term represents the case of total internal reflection. If this inequality is true, no real angle exists that can satisfy Snell's law, 
+	// and the ray cannot be refracted and must be reflected. The second term gets the reflectance or percentage of rays that should be reflected. 
 	// Instead of generating both a reflected and refract ray which would be O(2^n), randomly generate only one ray based on percentage. 
 	// Over many samples this estimates the same result.
 	if (refractionRatio * sinTheta > 1.0f || getReflectance(cosTheta, refractionRatio) > Random::getFloat())

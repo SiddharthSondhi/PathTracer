@@ -15,18 +15,31 @@ Camera::Camera(float aspectRatio, int imageWidth) :
 	imageHeight = static_cast<int>(imageWidth / aspectRatio) ;
 	imageHeight = imageHeight < 1 ? 1 : imageHeight;
 
+	// distance between camera and viewport
+	float focalLength{ static_cast<float>((cameraPosition - lookAt).length()) };
+
+	// use fov and focal length to figure out viewport hieght
+	float theta{ glm::radians(vFOV) };
+	float h{ glm::tan(theta / 2.0f) * focalLength };
+	viewportHeight = 2 * h;
+
 	// use the actual image width and height rather than ideal aspect ratio
 	viewportWidth = viewportHeight * static_cast<float>(imageWidth) / imageHeight;
 
+	//calculate orthonormal basis vectors
+	w = glm::normalize(cameraPosition - lookAt);
+	u = glm::normalize(glm::cross(vUp, w));
+	v = glm::cross(w, u);
+
 	//vectors across the horizontal and down the vertical viewport edges
-	glm::vec3 viewportU{ viewportWidth, 0.0f, 0.0f };
-	glm::vec3 viewportV{ 0.0f, -viewportHeight, 0.0f };
+	glm::vec3 viewportU{ viewportWidth * u };
+	glm::vec3 viewportV{ viewportHeight * -v };
 
 	//horizontal and vertical distance between pixels
 	pixelDeltaU = viewportU * (1.0f / imageWidth);
 	pixelDeltaV = viewportV * (1.0f / imageHeight);
 
-	glm::vec3 viewportTopLeftCorner{ cameraPosition + glm::vec3{0.0f, 0.0f, -focalLength} - (viewportU * 0.5f) - (viewportV * 0.5f) };
+	glm::vec3 viewportTopLeftCorner{ cameraPosition - (focalLength * w) - (viewportU * 0.5f) - (viewportV * 0.5f) };
 
 	// pixel on top left
 	topLeftPixelLoc = viewportTopLeftCorner + 0.5f * (pixelDeltaU + pixelDeltaV);
