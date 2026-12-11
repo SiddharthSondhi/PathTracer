@@ -30,6 +30,7 @@ namespace Random{
 		return std::uniform_real_distribution<float>{ min, max }(mt);
 	}
 
+
 	// random vector of unit length (lies on the surface of the unit sphere).
 	inline glm::vec3 getUnitVec3() {
 
@@ -42,7 +43,7 @@ namespace Random{
 			float lenSqrd{ glm::length2(v) };
 
 			// first check required to make sure extremely small numbers don't cause issues w/ floating point precision
-			if (lenSqrd >= std::numeric_limits<float>::min() && lenSqrd <= 1)
+			if (lenSqrd >= std::numeric_limits<float>::min() && lenSqrd <= 1.0f)
 				return v / glm::sqrt(lenSqrd);
 		}
 	}
@@ -51,6 +52,15 @@ namespace Random{
 	inline glm::vec3 getUnitVec3OnHemisphere(const glm::vec3& normal) {
 		glm::vec3 unitVec3{ getUnitVec3() };
 		return (glm::dot(unitVec3, normal) >= 0.0f) ? unitVec3 : -unitVec3;
+	}
+
+	// returns a random vector in unit circle on xy plane.
+	inline glm::vec3 getVec3InUnitDisk(){
+		while (true) {
+			glm::vec3 v{ getFloat(-1.0f, 1.0f), getFloat(-1.0f, 1.0f), 0 };
+			if (glm::length2(v) <= 1.0f)
+				return v;
+		}
 	}
 
 }

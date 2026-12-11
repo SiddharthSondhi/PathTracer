@@ -8,26 +8,25 @@ Camera::Camera(float aspectRatio, int imageWidth) :
 	aspectRatio { aspectRatio },
 	imageWidth { imageWidth },
 	outputFile { "image.ppm", std::ios::binary }
-{
-	// For now outputting image using PPM Format: https://en.wikipedia.org/wiki/Netpbm
-	
-	// use aspect ratio to calculate imageHeight, since it represent # of pixels, it must be an integer >= 1.
-	imageHeight = static_cast<int>(imageWidth / aspectRatio) ;
-	imageHeight = imageHeight < 1 ? 1 : imageHeight;
+{}
 
-	// distance between camera and viewport
-	float focalLength{ static_cast<float>((cameraPosition - lookAt).length()) };
+void Camera::initialize() {
+	// For now outputting image using PPM Format: https://en.wikipedia.org/wiki/Netpbm
+
+	// use aspect ratio to calculate imageHeight, since it represent # of pixels, it must be an integer >= 1.
+	imageHeight = static_cast<int>(imageWidth / aspectRatio);
+	imageHeight = imageHeight < 1 ? 1 : imageHeight;
 
 	// use fov and focal length to figure out viewport hieght
 	float theta{ glm::radians(vFOV) };
-	float h{ glm::tan(theta / 2.0f) * focalLength };
+	float h{ glm::tan(theta / 2.0f) * focusDistance };
 	viewportHeight = 2 * h;
 
 	// use the actual image width and height rather than ideal aspect ratio
 	viewportWidth = viewportHeight * static_cast<float>(imageWidth) / imageHeight;
 
 	//calculate orthonormal basis vectors
-	w = glm::normalize(cameraPosition - lookAt);
+	w = glm::normalize(position - lookAt);
 	u = glm::normalize(glm::cross(vUp, w));
 	v = glm::cross(w, u);
 
@@ -39,13 +38,21 @@ Camera::Camera(float aspectRatio, int imageWidth) :
 	pixelDeltaU = viewportU * (1.0f / imageWidth);
 	pixelDeltaV = viewportV * (1.0f / imageHeight);
 
-	glm::vec3 viewportTopLeftCorner{ cameraPosition - (focalLength * w) - (viewportU * 0.5f) - (viewportV * 0.5f) };
+	glm::vec3 viewportTopLeftCorner{ position - (focusDistance * w) - (viewportU * 0.5f) - (viewportV * 0.5f) };
 
 	// pixel on top left
 	topLeftPixelLoc = viewportTopLeftCorner + 0.5f * (pixelDeltaU + pixelDeltaV);
+
+	//calculate camera defocus disk basis vectors
+	float defocusRadius{ focusDistance * glm::tan(glm::radians(defocusAngle / 2)) };
+	defocusDiskU = u * defocusRadius;
+	defocusDiskV = v * defocusRadius;
 }
 
+
 void Camera::render(const Hittable& world) {
+	initialize();
+
 	outputFile << "P6\n" << imageWidth << " " << imageHeight << "\n255\n";
 
 	// traverse through each pixel
@@ -56,7 +63,7 @@ void Camera::render(const Hittable& world) {
 			// add pixel color for each sample
 			glm::vec3 pixelColor{ 0.0f };
 			for (int sample{ 0 }; sample < samplesPerPixel; sample++) {
-				pixelColor +=  rayColor(getRaySample(i, j), world, maxDepth);
+				pixelColor +=  traceRay(getRaySample(i, j), world, maxDepth);
 			}
 
 			//average to get final pixel color
@@ -68,7 +75,7 @@ void Camera::render(const Hittable& world) {
 	std::cout << "\rDone.                          \n";
 }
 
-glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) const {
+glm::vec3 Camera::traceRay(const Ray& ray, const Hittable& world, int depth) const {
 	// if reached max depth
 	if (depth <= 0)
 		return glm::vec3{ 0.0f };
@@ -87,7 +94,7 @@ glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) con
 			// if a new ray is scattered, which is decided by the material of the current hit record
 			// then calculate the color by sending another ray based on how the material scatters (picks direction for new ray)
 			// attenuation scales the light so attenuation of (1, 1, 1) would mean the light passes unchanged and (0, 0, 0) means its fully absorbed, etc.
-			return attenuation * rayColor(scattered, world, depth - 1);
+			return attenuation * traceRay(scattered, world, depth - 1);
 
 		// if the material doesn't scatter another ray (if it absorbs the ray),then that means that the light ray that
 		// we were tracing, didn't reach any light soruce, so we just return 0
@@ -104,13 +111,21 @@ glm::vec3 Camera::rayColor(const Ray& ray, const Hittable& world, int depth) con
 
 
 Ray Camera::getRaySample(int i, int j) const {
-	glm::vec3 randomSample{ sampleSquare() };
-	glm::vec3 pixelSample{ topLeftPixelLoc + ((i + randomSample.x) * pixelDeltaU) + ((j + randomSample.y) * pixelDeltaV) };
+	// get a ray randomly originating from the surface of the defocus disk (depth of field)
+	// to a randomley sampled square around pixel location i, j (multisampling / anti aliasing)
 
+	glm::vec3 rayOrigin{ defocusAngle <= 0 ? position : sampleDefocusDisk() };
+	glm::vec3 randomSquareSample{ sampleSquare() };
+	glm::vec3 pixelSample{ topLeftPixelLoc + ((i + randomSquareSample.x) * pixelDeltaU) + ((j + randomSquareSample.y) * pixelDeltaV) };
 
-	return Ray{ cameraPosition, pixelSample - cameraPosition };
+	return Ray{ rayOrigin, pixelSample - rayOrigin };
 }
 
 glm::vec3 Camera::sampleSquare() {
 	return glm::vec3{ Random::getFloat() - 0.5f, Random::getFloat() - 0.5f, 0.0f };
+}
+
+glm::vec3 Camera::sampleDefocusDisk() const {
+	glm::vec3 p{ Random::getVec3InUnitDisk() };
+	return position + p.x * defocusDiskU + p.y * defocusDiskV;
 }
